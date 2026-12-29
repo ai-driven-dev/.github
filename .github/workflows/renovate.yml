@@ -1,0 +1,29 @@
+name: Renovate policy
+
+on:
+  pull_request:
+    paths: [renovate-config.json, .github/workflows/renovate.yml]
+  push:
+    branches: [main]
+    paths: [renovate-config.json, .github/workflows/renovate.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require CI before automatic merges
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/renovate-config.json?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' |
+            jq -e '
+              .prCreation == "immediate" and .automergeType == "pr" and
+              .automerge == true and .platformAutomerge == false and .ignoreTests == false and
+              .minimumReleaseAge == "7 days" and .schedule == null and
+              all(.. | objects; .automerge != false and .ignoreTests != true)
+            '
