@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Open dependency PRs as updates become eligible and let Renovate merge them after CI passes.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "group:allNonMajor",
+    "group:allDigest"
+  ],
+  "timezone": "Europe/Paris",
+  "prHourlyLimit": 0,
+  "prCreation": "immediate",
+  "rangeStrategy": "bump",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "ignoreTests": false,
+  "minimumReleaseAge": "7 days",
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am"]
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "automerge": true
+  }
+}
