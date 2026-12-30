@@ -14,7 +14,7 @@ jobs:
   policy:
     runs-on: ubuntu-latest
     steps:
-      - name: Require CI before automatic merges
+      - name: Require one weekly group and passing CI before automatic merges
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -24,6 +24,13 @@ jobs:
             jq -e '
               .prCreation == "immediate" and .automergeType == "pr" and
               .automerge == true and .platformAutomerge == false and .ignoreTests == false and
-              .minimumReleaseAge == "7 days" and .schedule == null and
+              .minimumReleaseAge == "7 days" and .timezone == "Europe/Paris" and
+              .extends[-1] == "group:all" and .prConcurrentLimit == 1 and
+              .schedule == ["* 0-5 * * 1"] and
+              .automergeSchedule == ["* 6-23 * * 1", "* * * * 0,2-6"] and
+              .vulnerabilityAlerts.enabled == true and .vulnerabilityAlerts.schedule == .schedule and
+              .vulnerabilityAlerts.groupName == "all dependencies" and
+              .group.branchTopic == "weekly-dependencies" and .replacement.branchTopic == .group.branchTopic and
+              .lockFileMaintenance.enabled != true and
               all(.. | objects; .automerge != false and .ignoreTests != true)
             '
