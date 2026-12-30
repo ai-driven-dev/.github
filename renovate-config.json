@@ -1,28 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Open dependency PRs as updates become eligible and let Renovate merge them after CI passes.",
+  "description": "Collect updates in one PR on Monday morning. Merge after the collection window once CI passes.",
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    "group:allNonMajor",
-    "group:allDigest"
+    "group:all"
   ],
   "timezone": "Europe/Paris",
-  "prHourlyLimit": 0,
+  "schedule": ["* 0-5 * * 1"],
+  "prConcurrentLimit": 1,
   "prCreation": "immediate",
+  "group": { "branchTopic": "weekly-dependencies" },
+  "replacement": { "branchTopic": "weekly-dependencies" },
   "rangeStrategy": "bump",
   "automerge": true,
   "automergeType": "pr",
+  "automergeSchedule": ["* 6-23 * * 1", "* * * * 0,2-6"],
   "platformAutomerge": false,
   "ignoreTests": false,
   "minimumReleaseAge": "7 days",
   "labels": ["dependencies"],
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": ["before 6am"]
-  },
   "vulnerabilityAlerts": {
     "enabled": true,
-    "automerge": true
+    "automerge": true,
+    "groupName": "all dependencies",
+    "schedule": ["* 0-5 * * 1"]
   }
 }
